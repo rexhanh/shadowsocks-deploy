@@ -13,7 +13,9 @@ The script will:
 1. Install Docker, docker compose and `qrencode` if missing.
 2. Ask whether to change the password/port. Answer **N** to keep the defaults (`8388` / `supersecurepassword`); answer **y** to set your own (blank password = random).
 3. Start the container and open the port in ufw/firewalld if they're active.
-4. Print a QR code. In Shadowrocket tap the scan icon (top-left) and scan it. The QR is also saved as `shadowsocks-qr.png`.
+4. Detect the server's public IP automatically and print a QR code. In Shadowrocket tap the scan icon (top-left) and scan it. The QR is also saved as `shadowsocks-qr.png`.
+
+To put a domain or a specific IP in the QR instead, run `SERVER_ADDR=my.domain.com bash install.sh`.
 
 Re-run `bash install.sh` any time to change settings or get the QR again.
 

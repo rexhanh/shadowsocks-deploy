@@ -133,13 +133,29 @@ elif command -v firewall-cmd >/dev/null 2>&1 && $SUDO firewall-cmd --state >/dev
 fi
 
 # ---------- server address ----------
-SERVER_IP=''
-for url in https://api.ipify.org https://ifconfig.me https://icanhazip.com; do
-  SERVER_IP="$(curl -4 -fsS --max-time 5 "$url" 2>/dev/null | tr -d '[:space:]')" && [ -n "$SERVER_IP" ] && break
-done
-ip_ans="$(ask "Server address [${SERVER_IP:-enter IP or domain}]: ")"
-SERVER_IP="${ip_ans:-$SERVER_IP}"
-[ -n "$SERVER_IP" ] || die "Could not detect the public IP; re-run and enter it manually."
+# Detected automatically. To use a domain or a specific IP instead, run:
+#   SERVER_ADDR=my.domain.com bash install.sh
+is_ipv4() { [[ "$1" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; }
+
+SERVER_IP="${SERVER_ADDR:-}"
+if [ -z "$SERVER_IP" ]; then
+  info "Detecting server public IP ..."
+  for url in https://api.ipify.org https://ifconfig.me/ip https://icanhazip.com https://ipinfo.io/ip; do
+    candidate="$(curl -4 -fsS --max-time 5 "$url" 2>/dev/null | tr -d '[:space:]' || true)"
+    if is_ipv4 "$candidate"; then SERVER_IP="$candidate"; break; fi
+  done
+fi
+if [ -z "$SERVER_IP" ]; then
+  # Offline fallback: the IPv4 address of the default outbound interface
+  candidate="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1); exit}}' || true)"
+  if is_ipv4 "$candidate"; then
+    SERVER_IP="$candidate"
+    warn "Couldn't reach an IP lookup service; using local address $SERVER_IP."
+    warn "If this server is behind NAT, re-run with SERVER_ADDR=<public IP> bash install.sh"
+  fi
+fi
+[ -n "$SERVER_IP" ] || die "Could not detect the server IP. Re-run with: SERVER_ADDR=<public IP> bash install.sh"
+info "Server address: $SERVER_IP"
 
 # ---------- QR code (SIP002 ss:// link, works with Shadowrocket) ----------
 USERINFO="$(printf '%s:%s' "$METHOD" "$PASSWORD" | base64 | tr -d '\n=' | tr '+/' '-_')"
