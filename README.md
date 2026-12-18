@@ -5,7 +5,7 @@ Deploys a Shadowsocks server (`shadowsocks-libev`, `aes-256-gcm`) with Docker an
 ## Deploy
 
 ```bash
-git clone https://github.com/<you>/shadowsocks-deploy.git && cd shadowsocks-deploy && bash install.sh
+git clone https://github.com/rexhanh/shadowsocks-deploy.git && cd shadowsocks-deploy && bash install.sh
 ```
 
 The script will:
